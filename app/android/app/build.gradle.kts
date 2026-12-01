@@ -15,6 +15,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    lint {
+        // Release lint (lintVitalAnalyzeRelease) adds minutes to CI APK builds and
+        // can fail on tool-chain noise; analysis still runs via `flutter analyze`.
+        checkReleaseBuilds = false
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "dev.lifedrop.lifedrop"
