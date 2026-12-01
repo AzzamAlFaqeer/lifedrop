@@ -53,6 +53,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   late bool _urgentAnytime = widget.profile.urgentAnytime;
   late final _note = TextEditingController(text: widget.profile.availabilityNote);
   late final _lastDonation = TextEditingController(text: widget.profile.lastDonationOn);
+  late final _reminderDays = TextEditingController(text: widget.profile.reminderIntervalDays?.toString() ?? '');
   bool _busy = false;
 
   Future<void> _save() async {
@@ -63,6 +64,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         'urgent_anytime': _urgentAnytime,
         'availability_note': _note.text.trim(),
         if (_lastDonation.text.trim().isNotEmpty) 'last_donation_on': _lastDonation.text.trim(),
+        'reminder_interval_days': int.tryParse(_reminderDays.text.trim()),
       });
       ref.invalidate(_profileProvider);
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('حُفظت الإعدادات')));
@@ -80,6 +82,19 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       padding: const EdgeInsets.all(16),
       children: [
         ListTile(title: Text(p.displayName), subtitle: Text('${p.bloodGroup} — ${p.city}')),
+        ListTile(
+          leading: const Icon(Icons.bloodtype_outlined),
+          title: const Text('سجل التبرعات والشارات'),
+          trailing: const Icon(Icons.chevron_left),
+          onTap: () => context.push('/profile/donations'),
+        ),
+        if (p.isModerator)
+          ListTile(
+            leading: const Icon(Icons.shield_outlined),
+            title: const Text('بلاغات الإشراف'),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => context.push('/moderation'),
+          ),
         const Divider(),
         SwitchListTile(
           title: const Text('متاح للتبرع'),
@@ -107,6 +122,15 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         TextField(
           controller: _lastDonation,
           decoration: const InputDecoration(labelText: 'تاريخ آخر تبرع (اختياري)', hintText: 'YYYY-MM-DD'),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _reminderDays,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'تذكير شخصي كل (أيام، اختياري)',
+            hintText: 'مثال: 90',
+          ),
         ),
         const SizedBox(height: 12),
         Text(
