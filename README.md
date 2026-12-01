@@ -25,7 +25,7 @@
 أسرع طريق (أمر واحد، API في الذاكرة ببيانات تجريبية + تطبيق الويب، دون Docker):
 
 ```bash
-./scripts/dev.sh                  # API على :3111، الويب على :8081
+./scripts/dev.sh                  # أو: bash scripts/dev.sh — API على :3111، الويب على :8081
 ```
 
 أو بالخطوات (بقاعدة PostgreSQL حقيقية):
@@ -55,6 +55,14 @@ cd app
 flutter pub get
 flutter run                     # أو flutter run -d chrome
 ```
+
+## بناء APK عبر GitHub Actions
+
+لا حاجة لتثبيت شيء على جهازك: من صفحة المستودع على GitHub اختر **Actions → Build APK → Run workflow**، وحدّد `api_base` (عنوان الخادم الذي يتصل به التطبيق، مثلاً `http://192.168.1.10:8080` لو كان الخادم على لابتوبك بنفس الشبكة). بعد دقائق يظهر الـ APK في صفحة التشغيل كـ artifact باسم `lifedrop-apks` (نسخة arm64 ونسخ الأخرى مقسّمة لكل معمارية لتقليل الحجم).
+
+ملاحظات:
+- الـ APK موقّع بمفتاح التصحيح (debug) — مناسب للتجربة، وليس للنشر في المتجر.
+- نفس البناء يعمل محلياً بـ `cd app && flutter build apk --release --split-per-abi`.
 
 ## لقطات
 
