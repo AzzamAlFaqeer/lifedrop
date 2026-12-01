@@ -4,13 +4,31 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifedrop/src/core/api_client.dart';
 import 'package:lifedrop/src/core/models.dart';
 import 'package:lifedrop/src/features/search/search_screen.dart';
 import 'package:lifedrop/src/features/cases/cases_screen.dart';
+import 'package:lifedrop/src/features/profile/account_screen.dart';
 
 class FakeApi extends ApiClient {
   FakeApi() : super(dio: Dio(), storage: const FlutterSecureStorage());
+
+  String? changedTo;
+  String? deletedWith;
+  String? failWith;
+
+  @override
+  Future<void> changePassword({required String current, required String next}) async {
+    if (failWith != null) throw ApiException(403, failWith!);
+    changedTo = next;
+  }
+
+  @override
+  Future<void> deleteAccount({required String password}) async {
+    if (failWith != null) throw ApiException(403, failWith!);
+    deletedWith = password;
+  }
 
   @override
   Future<List<DonorSummary>> searchDonors({String? bloodGroup, String? city, bool compatible = true}) async => [
@@ -45,8 +63,8 @@ class FakeApi extends ApiClient {
       );
 }
 
-Widget wrap(Widget child) => ProviderScope(
-      overrides: [apiClientProvider.overrideWithValue(FakeApi())],
+Widget wrap(Widget child, {FakeApi? api}) => ProviderScope(
+      overrides: [apiClientProvider.overrideWithValue(api ?? FakeApi())],
       child: MaterialApp(
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar')],
@@ -75,5 +93,82 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('تحتاج فصيلة O+'), findsOneWidget);
     expect(find.text('قرار الأهلية النهائي للمستشفى وحده.'), findsOneWidget);
+  });
+
+  testWidgets('account: password form validates, then sends the change', (tester) async {
+    final api = FakeApi();
+    await tester.pumpWidget(wrap(const AccountScreen(), api: api));
+    await tester.tap(find.text('تغيير كلمة المرور').last);
+    await tester.pumpAndSettle();
+    expect(find.text('أدخل كلمة المرور الحالية'), findsOneWidget);
+    expect(api.changedTo, isNull);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'كلمة المرور الحالية'), 'password123');
+    await tester.enterText(find.widgetWithText(TextFormField, 'كلمة المرور الجديدة'), 'newpassword456');
+    await tester.enterText(find.widgetWithText(TextFormField, 'تأكيد كلمة المرور الجديدة'), 'different999');
+    await tester.tap(find.text('تغيير كلمة المرور').last);
+    await tester.pumpAndSettle();
+    expect(find.text('غير مطابقة'), findsOneWidget);
+    expect(api.changedTo, isNull);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'تأكيد كلمة المرور الجديدة'), 'newpassword456');
+    await tester.tap(find.text('تغيير كلمة المرور').last);
+    await tester.pumpAndSettle();
+    expect(api.changedTo, 'newpassword456');
+    expect(find.textContaining('تم تغيير كلمة المرور'), findsOneWidget);
+  });
+
+  testWidgets('account: wrong current password shows the server message', (tester) async {
+    final api = FakeApi()..failWith = 'wrong_password';
+    await tester.pumpWidget(wrap(const AccountScreen(), api: api));
+    await tester.enterText(find.widgetWithText(TextFormField, 'كلمة المرور الحالية'), 'x');
+    await tester.enterText(find.widgetWithText(TextFormField, 'كلمة المرور الجديدة'), 'newpassword456');
+    await tester.enterText(find.widgetWithText(TextFormField, 'تأكيد كلمة المرور الجديدة'), 'newpassword456');
+    await tester.tap(find.text('تغيير كلمة المرور').last);
+    await tester.pumpAndSettle();
+    expect(find.text('كلمة المرور الحالية غير صحيحة'), findsOneWidget);
+  });
+
+  testWidgets('account: delete needs the dialog and a password, cancel deletes nothing', (tester) async {
+    final api = FakeApi();
+    final router = GoRouter(routes: [
+      GoRoute(path: '/', builder: (_, __) => const AccountScreen()),
+      GoRoute(path: '/onboarding', builder: (_, __) => const Scaffold(body: Text('شاشة البداية'))),
+    ]);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [apiClientProvider.overrideWithValue(api)],
+      child: MaterialApp.router(
+        routerConfig: router,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف حسابي'));
+    await tester.pumpAndSettle();
+    expect(find.text('حذف الحساب نهائيًا؟'), findsOneWidget);
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(api.deletedWith, isNull);
+
+    await tester.tap(find.text('حذف حسابي'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف نهائي'));
+    await tester.pumpAndSettle();
+    expect(find.text('أدخل كلمة المرور للتأكيد'), findsOneWidget);
+    expect(api.deletedWith, isNull);
+
+    await tester.tap(find.text('حذف حسابي'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'كلمة المرور للتأكيد'), 'password123');
+    await tester.tap(find.text('حذف نهائي'));
+    await tester.pumpAndSettle();
+    expect(api.deletedWith, 'password123');
+    expect(find.text('شاشة البداية'), findsOneWidget);
   });
 }
