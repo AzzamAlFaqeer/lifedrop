@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../core/blood_groups.dart';
 import '../../core/models.dart';
+import '../moderation/report_dialog.dart';
 
 final casesProvider = FutureProvider.autoDispose.family<List<CaseItem>, String?>(
   (ref, city) => ref.watch(apiClientProvider).listCases(city: city),
@@ -97,6 +98,11 @@ class _CaseCard extends ConsumerWidget {
                       Text(item.urgency == 'critical' ? 'حرجة' : 'عادية', style: theme.textTheme.bodySmall),
                     ],
                   ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.flag_outlined),
+                  tooltip: 'إبلاغ عن الحالة',
+                  onPressed: () => ReportDialog.show(context, caseId: item.id),
                 ),
               ],
             ),
