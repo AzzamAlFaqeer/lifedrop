@@ -165,6 +165,48 @@ class ApiClient {
   }
 
   Future<void> sharePhone(String conversationId) => _request('POST', '/chat/conversations/$conversationId/share-phone');
+
+  Future<String> addDonation({required String donatedOn, String kind = 'whole_blood', String? note}) async {
+    final data = await _request('POST', '/donations', body: {
+      'donated_on': donatedOn,
+      'kind': kind,
+      if (note != null && note.isNotEmpty) 'note': note,
+    });
+    return data['id'] as String;
+  }
+
+  Future<List<Donation>> listDonations() async {
+    final data = await _request('GET', '/donations');
+    return (data['results'] as List).map((e) => Donation.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<void> deleteDonation(String id) => _request('DELETE', '/donations/$id');
+
+  Future<BadgesInfo> badges() async {
+    final data = await _request('GET', '/donations/badges');
+    return BadgesInfo.fromJson(data);
+  }
+
+  Future<ReminderInfo> reminder() async {
+    final data = await _request('GET', '/donations/reminder');
+    return ReminderInfo.fromJson(data);
+  }
+
+  Future<void> fileReport({String? reportedId, String? caseId, String? conversationId, required String reason}) async {
+    await _request('POST', '/reports', body: {
+      if (reportedId != null) 'reported_id': reportedId,
+      if (caseId != null) 'case_id': caseId,
+      if (conversationId != null) 'conversation_id': conversationId,
+      'reason': reason,
+    });
+  }
+
+  Future<List<ReportItem>> listReports({String status = 'open'}) async {
+    final data = await _request('GET', '/reports', query: {'status': status});
+    return (data['results'] as List).map((e) => ReportItem.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<void> resolveReport(String id, String status) => _request('PATCH', '/reports/$id', body: {'status': status});
 }
 
 final secureStorageProvider = Provider<FlutterSecureStorage>((ref) => const FlutterSecureStorage());
