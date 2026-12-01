@@ -12,6 +12,7 @@ import '../features/donations/donations_screen.dart';
 import '../features/home/home_shell.dart';
 import '../features/moderation/moderation_screen.dart';
 import '../features/profile/account_screen.dart';
+import '../features/profile/blocked_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/requests/requests_screen.dart';
 import '../features/search/search_screen.dart';
@@ -47,6 +48,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/chat/:id', builder: (_, state) => ChatScreen(conversationId: state.pathParameters['id']!)),
           GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
           GoRoute(path: '/profile/donations', builder: (_, __) => const DonationsScreen()),
+          GoRoute(path: '/profile/blocked', builder: (_, __) => const BlockedScreen()),
           GoRoute(path: '/profile/account', builder: (_, __) => const AccountScreen()),
           GoRoute(path: '/moderation', builder: (_, __) => const ModerationScreen()),
         ],

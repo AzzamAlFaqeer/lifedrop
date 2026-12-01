@@ -306,3 +306,13 @@ class ReportItem {
         hasConversation: json['conversation_id'] != null,
       );
 }
+
+class BlockedUser {
+  const BlockedUser({required this.userId, required this.firstName});
+
+  final String userId;
+  final String firstName;
+
+  factory BlockedUser.fromJson(Map<String, dynamic> json) =>
+      BlockedUser(userId: json['user_id'] as String, firstName: json['first_name'] as String);
+}

@@ -169,6 +169,13 @@ class ApiClient {
 
   Future<void> blockRequester(String id) => _request('POST', '/requests/$id/block');
 
+  Future<List<BlockedUser>> blockedUsers() async {
+    final data = await _request('GET', '/blocks');
+    return (data['results'] as List).map((e) => BlockedUser.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<void> unblock(String userId) => _request('DELETE', '/blocks/$userId');
+
   Future<List<ConversationSummary>> conversations() async {
     final data = await _request('GET', '/chat/conversations');
     return (data['results'] as List).map((e) => ConversationSummary.fromJson(e as Map<String, dynamic>)).toList();
