@@ -34,10 +34,11 @@ class _CreateCaseScreenState extends ConsumerState<CreateCaseScreen> {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('نُشرت الحالة')));
         context.pop();
       }
-    } on ApiException {
+    } on ApiException catch (e) {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر نشر الحالة، حاول لاحقاً')));
+        final text = e.error == 'daily_case_cap' ? 'بلغت الحد اليومي للحالات المنشورة' : 'تعذر نشر الحالة، حاول لاحقاً';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
       }
     }
   }
