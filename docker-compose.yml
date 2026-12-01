@@ -16,5 +16,19 @@ services:
       timeout: 3s
       retries: 10
 
+  # Optional: run the API itself in compose (builds api/Dockerfile).
+  # Apply migrations once with: docker compose exec api npm run migrate
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://lifedrop:lifedrop@db:5432/lifedrop
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-string}
+      FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
+    ports:
+      - '8080:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:

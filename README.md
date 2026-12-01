@@ -20,7 +20,15 @@
 
 ## التشغيل محلياً
 
-المتطلبات: Docker (لقاعدة البيانات)، Node.js 22+، Flutter 3.50+ (للتطبيق).
+المتطلبات: Node.js 22+ وFlutter 3.50+ (للتطبيق). Docker اختياري (لقاعدة بيانات حقيقية).
+
+أسرع طريق (أمر واحد، API في الذاكرة ببيانات تجريبية + تطبيق الويب، دون Docker):
+
+```bash
+./scripts/dev.sh                  # API على :3111، الويب على :8081
+```
+
+أو بالخطوات (بقاعدة PostgreSQL حقيقية):
 
 ```bash
 docker compose up -d              # PostgreSQL على المنفذ 5432
@@ -28,9 +36,11 @@ cd api
 cp .env.example .env              # عدّل كلمة سر JWT
 npm install
 npm run migrate                   # إنشاء الجداول
-npm run seed                      # بيانات تجريبية وهمية
-npm run dev                       # API على المنفذ 3000
+ALLOW_SEED=1 npm run seed         # بيانات تجريبية وهمية
+npm start                         # API على المنفذ 8080 (PostgreSQL)
 ```
+
+وللعمل على الواجهة دون قاعدة بيانات: `npm run dev` يشغّل API في الذاكرة ببيانات تجريبية.
 
 الاختبارات (لا تحتاج قاعدة بيانات، تعمل على pg-mem):
 
