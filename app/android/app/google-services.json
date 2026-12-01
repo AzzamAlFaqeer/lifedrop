@@ -1,0 +1,19 @@
+{
+  "project_info": {
+    "project_number": "1036709658269",
+    "project_id": "lifedrop-bd8d9",
+    "storage_bucket": "lifedrop-bd8d9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1036709658269:android:6dc09a44a79be224d99e74",
+        "android_client_info": { "package_name": "dev.lifedrop.lifedrop" }
+      },
+      "api_key": [ { "current_key": "AIzaSyDjBXR2CqRFfvay9rjzTye66Ys24qVRpFY" } ],
+      "oauth_client": [],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}
