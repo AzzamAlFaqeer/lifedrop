@@ -88,6 +88,12 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           trailing: const Icon(Icons.chevron_left),
           onTap: () => context.push('/profile/donations'),
         ),
+        ListTile(
+          leading: const Icon(Icons.lock_outline),
+          title: const Text('كلمة المرور وحذف الحساب'),
+          trailing: const Icon(Icons.chevron_left),
+          onTap: () => context.push('/profile/account'),
+        ),
         if (p.isModerator)
           ListTile(
             leading: const Icon(Icons.shield_outlined),
