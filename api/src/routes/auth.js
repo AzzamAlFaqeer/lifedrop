@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { BLOOD_GROUPS } from '../lib/blood.js';
 import { isValidCity, normalizeCity } from '../lib/city.js';
+import { requireAuth } from '../middleware/auth.js';
 import { generateRefreshToken, hashRefreshToken, newId, refreshExpiry, signAccessToken } from '../lib/tokens.js';
 
 const phoneSchema = z.string().regex(/^\+?[0-9]{8,15}$/, 'invalid phone');
@@ -89,6 +90,51 @@ export function authRoutes({ db, config, limiter }) {
     if (parsed.success) {
       await db.query('UPDATE refresh_tokens SET revoked_at = now() WHERE token_hash = $1', [hashRefreshToken(parsed.data.refresh_token)]);
     }
+    res.status(204).end();
+  });
+
+  // Self-service account management. Both need the current password, so a
+  // stolen access token alone cannot lock the owner out or erase the account.
+  const auth = requireAuth(config);
+  const passwordCheck = async (req, res, password) => {
+    const key = `pwcheck:${req.userId}`;
+    if (!limiter.allow(key, config.authRateMax, config.authRateWindowSec)) {
+      res.status(429).json({ error: 'rate_limited' });
+      return false;
+    }
+    const { rows } = await db.query('SELECT password_hash FROM users WHERE id = $1', [req.userId]);
+    if (!rows[0] || !(await bcrypt.compare(password, rows[0].password_hash))) {
+      res.status(403).json({ error: 'wrong_password' });
+      return false;
+    }
+    return true;
+  };
+
+  router.post('/change-password', auth, async (req, res) => {
+    const parsed = z.object({
+      current_password: z.string().min(1).max(128),
+      new_password: z.string().min(8).max(128),
+    }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'invalid_input' });
+    if (parsed.data.current_password === parsed.data.new_password) {
+      return res.status(400).json({ error: 'same_password' });
+    }
+    if (!(await passwordCheck(req, res, parsed.data.current_password))) return;
+    const hash = await bcrypt.hash(parsed.data.new_password, 10);
+    await db.query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, req.userId]);
+    // Every other session must sign in again with the new password.
+    await db.query('UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [req.userId]);
+    res.json(await issueTokens(db, config, req.userId));
+  });
+
+  // Permanent deletion. Every table references users with ON DELETE CASCADE,
+  // so profile, consent, devices, cases, requests, chats, donations and
+  // reports filed by or about the user are removed with the row.
+  router.delete('/account', auth, async (req, res) => {
+    const parsed = z.object({ password: z.string().min(1).max(128) }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'invalid_input' });
+    if (!(await passwordCheck(req, res, parsed.data.password))) return;
+    await db.query('DELETE FROM users WHERE id = $1', [req.userId]);
     res.status(204).end();
   });
 
