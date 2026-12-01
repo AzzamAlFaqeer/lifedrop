@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
+import '../moderation/report_dialog.dart';
 
 final _messagesProvider = FutureProvider.autoDispose
     .family((ref, String conversationId) => ref.watch(apiClientProvider).messages(conversationId));
@@ -66,6 +67,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         title: const Text('محادثة'),
         actions: [
           IconButton(icon: const Icon(Icons.phone_outlined), tooltip: 'مشاركة رقمي', onPressed: _sharePhone),
+          IconButton(
+            icon: const Icon(Icons.flag_outlined),
+            tooltip: 'إبلاغ',
+            onPressed: () => ReportDialog.show(context, conversationId: widget.conversationId),
+          ),
         ],
       ),
       body: Column(
