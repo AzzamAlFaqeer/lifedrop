@@ -3,12 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node src/server.js",
     "migrate": "node src/migrate.js",
     "seed": "node src/seed.js",
-    "test": "node --test --no-warnings test/*.test.js"
+    "test": "node --test --no-warnings test/*.test.js",
+    "dev": "node src/dev-memory.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
