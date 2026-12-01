@@ -77,6 +77,15 @@ flutter run                     # أو flutter run -d chrome
 
 اللقطات من تشغيل فعلي للتطبيق على الويب ضد خادم التطوير بالبيانات التجريبية.
 
+لقطات أُنتجت تلقائياً بسير عمل `screenshots` (GitHub Actions، الويب، بيانات تجريبية، ليست من جهاز حقيقي):
+
+| | | |
+|---|---|---|
+| ![ترحيب](docs/screenshots/01-onboarding.png) | ![دخول](docs/screenshots/02-login.png) | ![الحالات](docs/screenshots/03-cases.png) |
+| ![بحث](docs/screenshots/04-search.png) | ![الطلبات](docs/screenshots/05-requests.png) | ![المحادثات](docs/screenshots/06-chat.png) |
+| ![حسابي](docs/screenshots/07-profile.png) | | |
+
+
 ## النشر
 
 دليل النشر على الخيارات المجانية/المنخفضة موثق في [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — توثيق فقط، لا شيء مفعّل ولا خدمة مدفوعة.
