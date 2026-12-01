@@ -1,0 +1,16 @@
+{
+  "projectId": "lifedrop-bd8d9",
+  "projectNumber_messagingSenderId": "1036709658269",
+  "web": {
+    "apiKey": "AIzaSyDjBXR2CqRFfvay9rjzTye66Ys24qVRpFY",
+    "authDomain": "lifedrop-bd8d9.firebaseapp.com",
+    "storageBucket": "lifedrop-bd8d9.firebasestorage.app",
+    "appId": "1:1036709658269:web:fff68a827b911bdbd99e74",
+    "vapidKey": "BOxmiCeaolDIjDudqyPWrJLvHXzoSnilsWKjnXNYz1Q7dewsMD5mxQV9Cy2C2BtFrrtBQUAu8n9blWcZgIDwU4A"
+  },
+  "android": {
+    "packageName": "dev.lifedrop.lifedrop",
+    "appId": "1:1036709658269:android:6dc09a44a79be224d99e74",
+    "apiKey": "SEE_NOTE: same project key as web (unrestricted); google-services.json not downloadable by agent"
+  }
+}
