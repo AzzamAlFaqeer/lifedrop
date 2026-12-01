@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 import '../../core/blood_groups.dart';
+import '../../core/router.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -36,6 +37,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             bloodGroup: _bloodGroup!,
             city: _city.text.trim(),
           );
+      ref.invalidate(sessionProvider);
+      await ref.read(sessionProvider.future);
       if (mounted) context.go('/cases');
     } on ApiException catch (e) {
       setState(() => _error = e.error == 'phone_taken' ? 'هذا الرقم مسجل بالفعل' : 'تعذر إنشاء الحساب، حاول لاحقاً');

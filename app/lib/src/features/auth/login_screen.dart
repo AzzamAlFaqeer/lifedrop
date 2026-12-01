@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
+import '../../core/router.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -26,6 +27,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     try {
       await ref.read(apiClientProvider).login(phone: _phone.text.trim(), password: _password.text);
+      ref.invalidate(sessionProvider);
+      await ref.read(sessionProvider.future);
       if (mounted) context.go('/cases');
     } on ApiException catch (e) {
       setState(() => _error = e.error == 'invalid_credentials' ? 'بيانات الدخول غير صحيحة' : 'تعذر الاتصال، حاول لاحقاً');
