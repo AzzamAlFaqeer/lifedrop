@@ -93,7 +93,7 @@ test('cases and requests: create, notify matching donors only, accept, chat, clo
   const wrongGroup = await server.register({ phone: '+966500000023', name: 'ليلى متبرعة', group: 'AB+', city: 'الرياض' });
   const wrongCity = await server.register({ phone: '+966500000024', name: 'فهد متبرع', group: 'O-', city: 'جدة' });
   for (const user of [match, wrongGroup, wrongCity]) {
-    await server.api('POST', '/donors/devices', { token: user.token, body: { fcm_token: `token-${user.id}` } });
+    await server.api('POST', '/devices', { token: user.token, body: { fcm_token: `token-${user.id}` } });
   }
 
   const created = await server.api('POST', '/cases', { token: seeker.token, body: { blood_group: 'A+', city: 'الرياض', urgency: 'critical', note: 'حالة تجريبية' } });
@@ -187,4 +187,17 @@ test('cases: auto-expire closes case and its conversations', async () => {
   const convs = await server2.api('GET', '/chat/conversations', { token: donor.token });
   assert.equal(convs.json.results[0].status, 'closed');
   server2.close();
+});
+
+test('cases: daily creation cap returns 429', async () => {
+  const server3 = await createTestServer();
+  const seeker = await server3.register({ phone: '+966500000051', name: 'طالب', group: 'O-', city: 'الرياض' });
+  for (let i = 0; i < 5; i++) {
+    const r = await server3.api('POST', '/cases', { token: seeker.token, body: { blood_group: 'O-', city: 'الرياض', urgency: 'normal' } });
+    assert.equal(r.status, 201);
+  }
+  const capped = await server3.api('POST', '/cases', { token: seeker.token, body: { blood_group: 'O-', city: 'الرياض', urgency: 'normal' } });
+  assert.equal(capped.status, 429);
+  assert.equal(capped.json.error, 'daily_case_cap');
+  server3.close();
 });
