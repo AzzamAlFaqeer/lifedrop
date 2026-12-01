@@ -89,6 +89,12 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           onTap: () => context.push('/profile/donations'),
         ),
         ListTile(
+          leading: const Icon(Icons.block),
+          title: const Text('المحظورون'),
+          trailing: const Icon(Icons.chevron_left),
+          onTap: () => context.push('/profile/blocked'),
+        ),
+        ListTile(
           leading: const Icon(Icons.lock_outline),
           title: const Text('كلمة المرور وحذف الحساب'),
           trailing: const Icon(Icons.chevron_left),
