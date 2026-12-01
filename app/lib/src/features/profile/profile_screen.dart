@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 import '../../core/models.dart';
+import '../../core/router.dart';
 
 final _profileProvider = FutureProvider.autoDispose((ref) => ref.watch(apiClientProvider).myProfile());
 
@@ -23,6 +24,7 @@ class ProfileScreen extends ConsumerWidget {
             icon: const Icon(Icons.logout),
             onPressed: () async {
               await ref.read(apiClientProvider).logout();
+              ref.invalidate(sessionProvider);
               if (context.mounted) context.go('/onboarding');
             },
           ),
