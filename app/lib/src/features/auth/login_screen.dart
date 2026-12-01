@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
+import '../../core/push_service.dart';
 import '../../core/router.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -27,6 +29,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     try {
       await ref.read(apiClientProvider).login(phone: _phone.text.trim(), password: _password.text);
+      unawaited(PushService.setup(ref.read(apiClientProvider)));
       ref.invalidate(sessionProvider);
       await ref.read(sessionProvider.future);
       if (mounted) context.go('/cases');

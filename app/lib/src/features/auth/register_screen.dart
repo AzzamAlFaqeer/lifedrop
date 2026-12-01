@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 import '../../core/blood_groups.dart';
+import '../../core/push_service.dart';
 import '../../core/router.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -37,6 +39,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             bloodGroup: _bloodGroup!,
             city: _city.text.trim(),
           );
+      unawaited(PushService.setup(ref.read(apiClientProvider)));
       ref.invalidate(sessionProvider);
       await ref.read(sessionProvider.future);
       if (mounted) context.go('/cases');
