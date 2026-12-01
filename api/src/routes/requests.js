@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { newId } from '../lib/tokens.js';
+import { awardFirstAcceptBadge } from '../lib/badges.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const createSchema = z.object({
@@ -117,6 +118,7 @@ export function requestRoutes({ db, config, notifier }) {
         'INSERT INTO conversations (id, request_id, case_id, requester_id, donor_id) VALUES ($1, $2, $3, $4, $5)',
         [conversationId, request.id, request.case_id, request.requester_id, request.donor_id]
       );
+      await awardFirstAcceptBadge(db, request.donor_id);
       return res.json({ ok: true, conversation_id: conversationId });
     }
     if (action === 'decline') {

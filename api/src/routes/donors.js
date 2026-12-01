@@ -16,6 +16,7 @@ const consentSchema = z.object({
   is_available: z.boolean().optional(),
   availability_note: z.string().trim().max(140).nullable().optional(),
   last_donation_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  reminder_interval_days: z.number().int().min(1).max(365).nullable().optional(),
 });
 
 const profileSchema = z.object({
@@ -36,9 +37,10 @@ export function donorRoutes({ db, config }) {
 
   router.get('/me', async (req, res) => {
     const { rows } = await db.query(
-      `SELECT u.id, u.phone, u.display_name, u.blood_group, u.city, u.lat, u.lng,
+      `SELECT u.id, u.phone, u.display_name, u.blood_group, u.city, u.lat, u.lng, u.is_moderator,
               c.channel_call, c.channel_whatsapp, c.channel_sms, c.contact_from, c.contact_to,
-              c.urgent_anytime, c.is_available, c.availability_note, c.last_donation_on
+              c.urgent_anytime, c.is_available, c.availability_note, c.last_donation_on,
+              c.reminder_interval_days
        FROM users u JOIN consent_settings c ON c.user_id = u.id WHERE u.id = $1`,
       [req.userId]
     );
