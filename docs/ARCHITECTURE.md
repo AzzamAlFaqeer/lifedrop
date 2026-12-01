@@ -31,7 +31,7 @@ api/   Node.js + Express + PostgreSQL — REST + WebSocket
 | `lib/notify.js` | طبقة الإشعارات: FCM عند توفر البيانات، وإلا تسجيل في القاعدة فقط |
 | `lib/ratelimit.js` | حد المعدل في الذاكرة |
 | `lib/cases-lifecycle.js` | إغلاق الحالات المنتهية ومحادثاتها |
-| `routes/` | auth، donors (الملف والموافقة والبحث)، cases، requests، chat (REST + WebSocket)، donations (السجل والشارات والتذكير)، reports (البلاغات والإشراف) |
+| `routes/` | auth، donors (الملف والموافقة والبحث)، cases، requests، chat (REST + WebSocket)، donations (السجل والشارات والتذكير)، reports (البلاغات والإشراف)، devices (تسجيل أجهزة FCM) |
 | `lib/badges.js` | قواعد الشارات: إنجازات عدد التبرعات وشارة أول استجابة، منح آمن من التكرار |
 | `migrations/` | مخطط قاعدة البيانات، ترقيم متسلسل |
 

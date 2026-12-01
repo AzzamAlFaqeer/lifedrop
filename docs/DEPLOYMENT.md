@@ -40,8 +40,8 @@ before relying on them.
   token lives in the app's secure storage.
 - **Migrations.** Run `npm run migrate` on each deploy; migrations are
   numbered and idempotent.
-- **Rate limits.** `AUTH_RATE_MAX`, `REQUEST_DAILY_CAP`,
-  `CASE_NOTIFY_WEEKLY_CAP` and `CHAT_RATE_MAX` are environment-configurable.
+- **Rate limits.** `AUTH_RATE_MAX`, `REQUEST_DAILY_CAP`, `CASE_DAILY_CAP`,
+  `NOTIFY_WEEKLY_CAP` and `CHAT_RATE_MAX` are environment-configurable.
 - **Backups.** Enable the provider's Postgres backups before real users.
 
 ## Security review summary (current state)
