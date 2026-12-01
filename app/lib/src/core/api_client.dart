@@ -88,6 +88,11 @@ class ApiClient {
 
   Future<bool> get hasSession async => (await _token) != null;
 
+  Future<void> registerDevice({required String token, String platform = 'android'}) =>
+      _request('POST', '/devices', body: {'token': token, 'platform': platform});
+
+  Future<void> deleteDevice(String token) => _request('DELETE', '/devices/$token');
+
   Future<DonorProfile> myProfile() async {
     final data = await _request('GET', '/donors/me');
     return DonorProfile.fromJson(data);
