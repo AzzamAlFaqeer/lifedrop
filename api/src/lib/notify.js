@@ -5,8 +5,8 @@ import jwt from 'jsonwebtoken';
 // - 'fcm': Firebase Cloud Messaging HTTP v1, enabled only when
 //   FCM_SERVICE_ACCOUNT_JSON is set. Push payloads stay generic: no patient
 //   names and no medical details.
-export function createNotifier(config) {
-  if (config.fcmServiceAccountJson) return createFcmNotifier(config);
+export function createNotifier(config, { db, fetchImpl } = {}) {
+  if (config.fcmServiceAccountJson) return createFcmNotifier(config, { db, fetchImpl });
   const sent = [];
   return {
     kind: 'memory',
@@ -18,8 +18,9 @@ export function createNotifier(config) {
   };
 }
 
-function createFcmNotifier(config) {
+function createFcmNotifier(config, { db, fetchImpl } = {}) {
   const serviceAccount = JSON.parse(config.fcmServiceAccountJson);
+  const doFetch = fetchImpl || fetch;
   let cached = null;
   async function accessToken() {
     if (cached && cached.exp > Date.now() + 60000) return cached.token;
@@ -29,7 +30,7 @@ function createFcmNotifier(config) {
       serviceAccount.private_key,
       { algorithm: 'RS256' }
     );
-    const res = await fetch(serviceAccount.token_uri, {
+    const res = await doFetch(serviceAccount.token_uri, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }),
@@ -43,7 +44,7 @@ function createFcmNotifier(config) {
     kind: 'fcm',
     async send({ token, title, body, data }) {
       const oauth = await accessToken();
-      const res = await fetch(`https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`, {
+      const res = await doFetch(`https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`, {
         method: 'POST',
         headers: { authorization: `Bearer ${oauth}`, 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -55,6 +56,13 @@ function createFcmNotifier(config) {
           },
         }),
       });
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        // Dead token (app uninstalled / token rotated): stop writing to it.
+        if (db && (text.includes('UNREGISTERED') || text.includes('registration-token-not-registered'))) {
+          await db.query('DELETE FROM devices WHERE fcm_token = $1', [token]).catch(() => {});
+        }
+      }
       return { ok: res.ok, status: res.status };
     },
   };
