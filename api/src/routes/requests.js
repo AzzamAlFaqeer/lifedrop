@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { wrapAsync } from '../lib/async-handler.js';
 import { z } from 'zod';
 import { newId } from '../lib/tokens.js';
 import { awardFirstAcceptBadge } from '../lib/badges.js';
@@ -15,7 +16,7 @@ function firstName(displayName) {
 }
 
 export function requestRoutes({ db, config, notifier }) {
-  const router = Router();
+  const router = wrapAsync(Router());
   router.use(requireAuth(config));
 
   router.post('/', async (req, res) => {

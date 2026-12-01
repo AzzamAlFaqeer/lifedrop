@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { wrapAsync } from '../lib/async-handler.js';
 import { z } from 'zod';
 import { BLOOD_GROUPS } from '../lib/blood.js';
 import { isValidCity, normalizeCity } from '../lib/city.js';
@@ -16,7 +17,7 @@ const createSchema = z.object({
 });
 
 export function caseRoutes({ db, config, notifier }) {
-  const router = Router();
+  const router = wrapAsync(Router());
   router.use(requireAuth(config));
 
   router.post('/', async (req, res) => {

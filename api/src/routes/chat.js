@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { wrapAsync } from '../lib/async-handler.js';
 import { z } from 'zod';
 import { newId } from '../lib/tokens.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -9,7 +10,7 @@ function firstName(displayName) {
 
 // Sockets: Map<userId, Set<ws>> managed by ws.js, used here to push new messages.
 export function chatRoutes({ db, config, limiter, sockets }) {
-  const router = Router();
+  const router = wrapAsync(Router());
   router.use(requireAuth(config));
 
   async function memberConversation(req, res) {

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { wrapAsync } from '../lib/async-handler.js';
 import { z } from 'zod';
 import { newId } from '../lib/tokens.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -23,8 +24,9 @@ async function requireModerator(db, req, res, next) {
 }
 
 export function reportRoutes({ db, config }) {
-  const router = Router();
+  const router = wrapAsync(Router());
   router.use(requireAuth(config));
+  const moderator = (req, res, next) => requireModerator(db, req, res, next);
 
   // Report a user or a case, optionally tied to a conversation.
   router.post('/', async (req, res) => {
@@ -61,8 +63,8 @@ export function reportRoutes({ db, config }) {
   });
 
   // Moderator inbox.
-  router.get('/', async (req, res, next) => {
-    await requireModerator(db, req, res, async () => {
+  router.get('/', moderator, async (req, res) => {
+    {
       const status = ['open', 'resolved', 'dismissed'].includes(req.query.status) ? req.query.status : 'open';
       const { rows } = await db.query(
         `SELECT r.id, r.reason, r.status, r.created_at, r.case_id, r.conversation_id,
@@ -88,11 +90,11 @@ export function reportRoutes({ db, config }) {
           reported_city: row.reported_city,
         })),
       });
-    });
+    }
   });
 
-  router.patch('/:id', async (req, res, next) => {
-    await requireModerator(db, req, res, async () => {
+  router.patch('/:id', moderator, async (req, res) => {
+    {
       const parsed = z.object({ status: z.enum(['resolved', 'dismissed']) }).safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: 'invalid_input' });
       const { rowCount } = await db.query(
@@ -101,7 +103,7 @@ export function reportRoutes({ db, config }) {
       );
       if (!rowCount) return res.status(404).json({ error: 'not_found' });
       res.json({ ok: true });
-    });
+    }
   });
 
   return router;

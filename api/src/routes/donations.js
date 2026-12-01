@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { wrapAsync } from '../lib/async-handler.js';
 import { z } from 'zod';
 import { newId } from '../lib/tokens.js';
 import { BADGES, awardDonationBadges } from '../lib/badges.js';
@@ -22,7 +23,7 @@ function addDays(dateOnly, days) {
 }
 
 export function donationRoutes({ db, config }) {
-  const router = Router();
+  const router = wrapAsync(Router());
   router.use(requireAuth(config));
 
   // Self-reported donation record. A personal log only; it never feeds a

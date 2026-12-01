@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { wrapAsync } from '../lib/async-handler.js';
 import { z } from 'zod';
 import { BLOOD_GROUPS, compatibleDonorGroups } from '../lib/blood.js';
 import { isValidCity, normalizeCity } from '../lib/city.js';
@@ -32,7 +33,7 @@ function firstName(displayName) {
 }
 
 export function donorRoutes({ db, config }) {
-  const router = Router();
+  const router = wrapAsync(Router());
   router.use(requireAuth(config));
 
   router.get('/me', async (req, res) => {

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { wrapAsync } from '../lib/async-handler.js';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { BLOOD_GROUPS } from '../lib/blood.js';
@@ -29,7 +30,7 @@ async function issueTokens(db, config, userId) {
 }
 
 export function authRoutes({ db, config, limiter }) {
-  const router = Router();
+  const router = wrapAsync(Router());
 
   router.post('/register', async (req, res) => {
     const key = `register:${req.ip}`;
