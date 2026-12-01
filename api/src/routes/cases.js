@@ -23,6 +23,11 @@ export function caseRoutes({ db, config, notifier }) {
   router.post('/', async (req, res) => {
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'invalid_input', details: parsed.error.issues });
+    const { rows: capRows } = await db.query(
+      "SELECT COUNT(*)::int AS count FROM cases WHERE creator_id = $1 AND created_at > now() - interval '1 day'",
+      [req.userId]
+    );
+    if (capRows[0].count >= config.caseDailyCap) return res.status(429).json({ error: 'daily_case_cap' });
     const id = newId();
     const expiresAt = new Date(Date.now() + config.caseTtlHours * 3600 * 1000);
     const { blood_group, city, urgency, note } = parsed.data;
