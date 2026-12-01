@@ -148,6 +148,7 @@ class ChatMessage {
 
 class DonorProfile {
   const DonorProfile({
+    required this.id,
     required this.displayName,
     required this.bloodGroup,
     required this.city,
@@ -160,6 +161,7 @@ class DonorProfile {
     this.lastDonationOn,
   });
 
+  final String id;
   final String displayName;
   final String bloodGroup;
   final String city;
@@ -172,6 +174,7 @@ class DonorProfile {
   final String? lastDonationOn;
 
   factory DonorProfile.fromJson(Map<String, dynamic> json) => DonorProfile(
+        id: json['id'] as String,
         displayName: json['display_name'] as String,
         bloodGroup: json['blood_group'] as String,
         city: json['city'] as String,
