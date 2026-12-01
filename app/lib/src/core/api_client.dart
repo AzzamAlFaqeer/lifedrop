@@ -86,6 +86,21 @@ class ApiClient {
     await storage.delete(key: 'refresh_token');
   }
 
+  /// Changes the password. The server revokes every other session and returns
+  /// fresh tokens for this one, which replace the stored pair.
+  Future<void> changePassword({required String current, required String next}) async {
+    final data = await _request('POST', '/auth/change-password', body: {'current_password': current, 'new_password': next});
+    await storage.write(key: 'access_token', value: data['access_token'] as String);
+    await storage.write(key: 'refresh_token', value: data['refresh_token'] as String);
+  }
+
+  /// Permanently deletes the account and everything tied to it, then clears the local session.
+  Future<void> deleteAccount({required String password}) async {
+    await _request('DELETE', '/auth/account', body: {'password': password});
+    await storage.delete(key: 'access_token');
+    await storage.delete(key: 'refresh_token');
+  }
+
   Future<bool> get hasSession async => (await _token) != null;
 
   Future<void> registerDevice({required String token, String platform = 'android'}) =>
