@@ -1,12 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'src/core/api_client.dart';
+import 'src/core/push_service.dart';
 import 'src/core/router.dart';
 import 'src/core/theme.dart';
 
 void main() {
-  runApp(const ProviderScope(child: LifedropApp()));
+  WidgetsFlutterBinding.ensureInitialized();
+  final container = ProviderContainer();
+  // Firebase push is best-effort: the app works fully without it.
+  unawaited(PushService.setup(container.read(apiClientProvider)));
+  runApp(UncontrolledProviderScope(container: container, child: const LifedropApp()));
 }
 
 class LifedropApp extends ConsumerWidget {
