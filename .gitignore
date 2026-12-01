@@ -1,0 +1,18 @@
+# Node
+node_modules/
+api/.env
+npm-debug.log*
+
+# Flutter / Dart
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.packages
+*.iml
+.idea/
+.metadata
+
+# OS / editors
+.DS_Store
+*.log
