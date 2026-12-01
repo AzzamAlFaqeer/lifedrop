@@ -16,7 +16,7 @@ const db = { query: (text, params) => pool.query(text, params), end: () => pool.
 await runMigrations(db);
 await seedDemo(db);
 
-const notifier = createNotifier(config);
+const notifier = createNotifier(config, { db });
 const sockets = new Map();
 const app = createApp({ db, config, notifier, sockets });
 const server = http.createServer(app);

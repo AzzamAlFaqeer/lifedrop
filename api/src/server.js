@@ -8,7 +8,7 @@ import { attachWebSocket } from './ws.js';
 
 const config = loadConfig();
 const db = createDb(config);
-const notifier = createNotifier(config);
+const notifier = createNotifier(config, { db });
 const sockets = new Map();
 
 await runMigrations(db);

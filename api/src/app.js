@@ -7,6 +7,7 @@ import { requestRoutes } from './routes/requests.js';
 import { chatRoutes } from './routes/chat.js';
 import { donationRoutes } from './routes/donations.js';
 import { reportRoutes } from './routes/reports.js';
+import { deviceRoutes } from './routes/devices.js';
 import { createRateLimiter } from './lib/ratelimit.js';
 
 export function createApp({ db, config, notifier, sockets }) {
@@ -29,9 +30,10 @@ export function createApp({ db, config, notifier, sockets }) {
   app.use('/donors', donorRoutes({ db, config }));
   app.use('/cases', caseRoutes({ db, config, notifier }));
   app.use('/requests', requestRoutes({ db, config, notifier }));
-  app.use('/chat', chatRoutes({ db, config, limiter, sockets }));
+  app.use('/chat', chatRoutes({ db, config, limiter, sockets, notifier }));
   app.use('/donations', donationRoutes({ db, config }));
   app.use('/reports', reportRoutes({ db, config }));
+  app.use('/devices', deviceRoutes({ db, config }));
 
   // Consistent error shape; nothing internal leaks.
   // eslint-disable-next-line no-unused-vars
