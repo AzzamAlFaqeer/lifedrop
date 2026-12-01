@@ -16,3 +16,4 @@ app/.packages
 # OS / editors
 .DS_Store
 *.log
+api/secrets/
