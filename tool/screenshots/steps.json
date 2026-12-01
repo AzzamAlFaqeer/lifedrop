@@ -1,0 +1,76 @@
+{
+  "stopOnFailure": false,
+  "_comment": "lifedrop shot list (web build, seed data from api/src/dev-memory.js). Synthetic demo login. A failed step saves FAILED-<shot> and prints the visible labels.",
+  "steps": [
+    {
+      "shot": "01-onboarding.png",
+      "actions": []
+    },
+    {
+      "shot": "02-login.png",
+      "actions": [
+        {
+          "tapContains": "لدي حساب بالفعل",
+          "settle": 1500
+        }
+      ]
+    },
+    {
+      "shot": "03-cases.png",
+      "actions": [
+        {
+          "type": {
+            "into": "رقم الجوال",
+            "text": "0500000001"
+          }
+        },
+        {
+          "type": {
+            "into": "كلمة المرور",
+            "text": "password123"
+          }
+        },
+        {
+          "tap": "دخول",
+          "settle": 3500
+        }
+      ]
+    },
+    {
+      "shot": "04-search.png",
+      "actions": [
+        {
+          "tapContains": "البحث",
+          "settle": 1500
+        }
+      ]
+    },
+    {
+      "shot": "05-requests.png",
+      "actions": [
+        {
+          "tapContains": "الطلبات",
+          "settle": 1500
+        }
+      ]
+    },
+    {
+      "shot": "06-chat.png",
+      "actions": [
+        {
+          "tapContains": "المحادثات",
+          "settle": 1500
+        }
+      ]
+    },
+    {
+      "shot": "07-profile.png",
+      "actions": [
+        {
+          "tapContains": "حسابي",
+          "settle": 1500
+        }
+      ]
+    }
+  ]
+}
