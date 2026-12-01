@@ -2,6 +2,7 @@
 // locally (docker-compose), in tests (pg-mem), and in production.
 export function loadConfig(env = process.env) {
   const config = {
+    nodeEnv: env.NODE_ENV || 'development',
     port: Number(env.PORT || 8080),
     databaseUrl: env.DATABASE_URL || 'postgres://postgres:postgres@localhost:5432/lifedrop',
     jwtSecret: env.JWT_SECRET || '',

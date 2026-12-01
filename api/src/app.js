@@ -13,6 +13,8 @@ export function createApp({ db, config, notifier, sockets }) {
   app.use(express.json({ limit: '64kb' }));
   if (config.corsOrigins.length) {
     app.use(cors({ origin: config.corsOrigins }));
+  } else if (config.nodeEnv !== 'production') {
+    app.use(cors());
   }
   const limiter = createRateLimiter();
 
