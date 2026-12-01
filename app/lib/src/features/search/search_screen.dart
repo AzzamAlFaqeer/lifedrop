@@ -90,7 +90,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   value: _compatible,
                   onChanged: (v) => setState(() => _compatible = v),
                 ),
-                FilledButton(onPressed: _search, child: const Text('بحث')),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(onPressed: _search, child: const Text('بحث')),
+                ),
               ],
             ),
           ),
