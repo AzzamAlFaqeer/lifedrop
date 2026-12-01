@@ -55,6 +55,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 420, height: 860 } });
 const errors = [];
+let failed = 0;
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
@@ -65,7 +66,10 @@ await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.c
 await sleep(1500);
 
 const rect = (label, contains) => page.evaluate(([t, c]) => {
-  const els = [...document.querySelectorAll('flt-semantics')].filter((e) => {
+  // Text fields keep their label on the inner <input aria-label>, so look at
+  // both the semantics nodes and the inputs.
+  const nodes = [...document.querySelectorAll('flt-semantics, flt-semantics input, flt-semantics textarea, input, textarea')];
+  const els = nodes.filter((e) => {
     const s = (e.getAttribute('aria-label') || e.textContent || '').trim();
     return c ? s.includes(t) : s === t;
   });
@@ -85,8 +89,8 @@ async function runAction(a) {
     const r = await rect(label, !!a.tapContains);
     if (!r) {
       const all = await page.evaluate(() =>
-        [...document.querySelectorAll('flt-semantics')]
-          .map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim())
+        [...document.querySelectorAll('flt-semantics, input, textarea')]
+          .map((e) => e.tagName.toLowerCase() + ':' + (e.getAttribute('aria-label') || e.textContent || '').trim())
           .filter(Boolean));
       throw new Error(`label not found: "${label}" - visible: ${all.slice(0, 40).join(' | ')}`);
     }
@@ -110,6 +114,7 @@ for (const step of steps.steps) {
     await page.screenshot({ path: join(outDir, step.shot) });
     console.log('shot', step.shot);
   } catch (e) {
+    failed++;
     console.log('FAILED', step.shot, '-', e.message);
     await page.screenshot({ path: join(outDir, 'FAILED-' + step.shot) });
     if (steps.stopOnFailure !== false) break;
@@ -119,4 +124,4 @@ for (const step of steps.steps) {
 console.log('console/page errors:', JSON.stringify(errors));
 await browser.close();
 server.close();
-process.exit(errors.length ? 3 : 0);
+process.exit(failed ? 3 : 0);
