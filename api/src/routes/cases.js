@@ -57,7 +57,7 @@ export function caseRoutes({ db, config, notifier }) {
       `SELECT c.id, c.blood_group, c.city, c.urgency, c.note, c.created_at, c.expires_at,
               COUNT(r.id)::int AS response_count
        FROM cases c LEFT JOIN contact_requests r ON r.case_id = c.id
-       WHERE ${where} GROUP BY c.id ORDER BY c.created_at DESC LIMIT 50`,
+       WHERE ${where} GROUP BY c.id, c.blood_group, c.city, c.urgency, c.note, c.created_at, c.expires_at ORDER BY c.created_at DESC LIMIT 50`,
       values
     );
     res.json({ results: rows });

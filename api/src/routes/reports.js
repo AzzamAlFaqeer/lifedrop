@@ -10,7 +10,7 @@ const createSchema = z
     conversation_id: z.string().uuid().optional(),
     reason: z.string().trim().min(3).max(500),
   })
-  .refine((data) => data.reported_id || data.case_id, { message: 'target_required' });
+  .refine((data) => data.reported_id || data.case_id || data.conversation_id, { message: 'target_required' });
 
 function firstName(displayName) {
   return displayName.trim().split(/\s+/)[0];
@@ -34,12 +34,20 @@ export function reportRoutes({ db, config }) {
     if (reported_id === req.userId) return res.status(400).json({ error: 'cannot_report_self' });
 
     let reportedUser = reported_id ?? null;
-    if (!reportedUser) {
+    if (!reportedUser && case_id) {
       const { rows } = await db.query('SELECT creator_id FROM cases WHERE id = $1', [case_id]);
       if (!rows[0]) return res.status(404).json({ error: 'case_not_found' });
       reportedUser = rows[0].creator_id;
-      if (reportedUser === req.userId) return res.status(400).json({ error: 'cannot_report_self' });
-    } else {
+    } else if (!reportedUser && conversation_id) {
+      const { rows } = await db.query(
+        'SELECT requester_id, donor_id FROM conversations WHERE id = $1 AND (requester_id = $2 OR donor_id = $2)',
+        [conversation_id, req.userId]
+      );
+      if (!rows[0]) return res.status(404).json({ error: 'conversation_not_found' });
+      reportedUser = rows[0].requester_id === req.userId ? rows[0].donor_id : rows[0].requester_id;
+    }
+    if (reportedUser === req.userId) return res.status(400).json({ error: 'cannot_report_self' });
+    if (reported_id) {
       const { rows } = await db.query('SELECT id FROM users WHERE id = $1', [reportedUser]);
       if (!rows[0]) return res.status(404).json({ error: 'user_not_found' });
     }
