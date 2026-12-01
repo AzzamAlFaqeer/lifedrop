@@ -151,6 +151,25 @@ test('reports: file on a user, moderation inbox, resolve, permissions', async ()
   assert.equal(resolvedList.json.results.some((r) => r.id === filed.json.id), true);
 });
 
+test('reports: filing from a conversation targets the other party', async () => {
+  const seeker = await server.register({ phone: '+966500000034', name: 'طالب بلاغ', group: 'A+', city: 'الرياض' });
+  const donor = await server.register({ phone: '+966500000035', name: 'متبرع بلاغ', group: 'O-', city: 'الرياض' });
+
+  const created = await server.api('POST', '/requests', { token: seeker.token, body: { donor_id: donor.id, message: 'نحتاج تبرعًا' } });
+  const accepted = await server.api('POST', `/requests/${created.json.id}/accept`, { token: donor.token });
+  const conversationId = accepted.json.conversation_id;
+
+  const filed = await server.api('POST', '/reports', { token: seeker.token, body: { conversation_id: conversationId, reason: 'سلوك مسيء' } });
+  assert.equal(filed.status, 201);
+  const { rows } = await server.db.query('SELECT reported_id FROM reports WHERE id = $1', [filed.json.id]);
+  assert.equal(rows[0].reported_id, donor.id);
+
+  // Outsiders cannot report through a conversation they are not part of.
+  const outsider = await server.register({ phone: '+966500000036', name: 'خارجي', group: 'B+', city: 'جدة' });
+  const denied = await server.api('POST', '/reports', { token: outsider.token, body: { conversation_id: conversationId, reason: 'لست طرفًا' } });
+  assert.equal(denied.status, 404);
+});
+
 test('reports: filing on a case targets its creator', async () => {
   const reporter = await server.register({ phone: '+966500000032', name: 'مبلغ عن حالة', group: 'A+', city: 'الرياض' });
   const creator = await server.register({ phone: '+966500000033', name: 'صاحب حالة', group: 'O-', city: 'الرياض' });
