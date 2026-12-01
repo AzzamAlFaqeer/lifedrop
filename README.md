@@ -14,7 +14,8 @@
 | --- | --- |
 | `app/` | تطبيق Flutter (عربي RTL، فاتح/داكن) |
 | `api/` | واجهة REST API: Node.js + Express + PostgreSQL |
-| `docs/` | المعمارية، الخصوصية، الحالة، قرارات التصميم |
+| `docs/` | المعمارية، الخصوصية، الحالة، قرارات التصميم، النشر، لقطات الشاشة |
+| `.github/workflows/` | CI جاهز (اختبارات API وفحص واختبارات Flutter) — مكتوب وموثق، يعمل تلقائياً عند الرفع لـ GitHub |
 | `docker-compose.yml` | PostgreSQL محلي للتطوير |
 
 ## التشغيل محلياً
@@ -44,6 +45,22 @@ cd app
 flutter pub get
 flutter run                     # أو flutter run -d chrome
 ```
+
+## لقطات
+
+| التسجيل | البحث | المحادثة |
+| --- | --- | --- |
+| ![التسجيل](docs/screenshots/onboarding.png) | ![البحث](docs/screenshots/search.png) | ![المحادثة](docs/screenshots/chat.png) |
+
+| سجل التبرعات والشارات | بلاغات الإشراف | الحالات |
+| --- | --- | --- |
+| ![التبرعات](docs/screenshots/donations.png) | ![الإشراف](docs/screenshots/moderation.png) | ![الحالات](docs/screenshots/cases.png) |
+
+اللقطات من تشغيل فعلي للتطبيق على الويب ضد خادم التطوير بالبيانات التجريبية.
+
+## النشر
+
+دليل النشر على الخيارات المجانية/المنخفضة موثق في [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — توثيق فقط، لا شيء مفعّل ولا خدمة مدفوعة.
 
 ## مبادئ ثابتة
 
