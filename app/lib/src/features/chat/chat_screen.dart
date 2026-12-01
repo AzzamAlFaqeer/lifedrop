@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 
 final _messagesProvider = FutureProvider.autoDispose
     .family((ref, String conversationId) => ref.watch(apiClientProvider).messages(conversationId));
+final _meProvider = FutureProvider.autoDispose((ref) => ref.watch(apiClientProvider).myProfile());
 
 /// Text-only conversation. Phone sharing is an explicit, one-way, irreversible
 /// action per side (docs/PRIVACY.md).
@@ -59,6 +60,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final messages = ref.watch(_messagesProvider(widget.conversationId));
+    final myId = ref.watch(_meProvider).value?.id;
     return Scaffold(
       appBar: AppBar(
         title: const Text('محادثة'),
@@ -78,9 +80,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 itemCount: items.length,
                 itemBuilder: (context, i) {
                   final m = items[items.length - 1 - i];
+                  final isMine = myId != null && m.senderId == myId;
+                  final scheme = Theme.of(context).colorScheme;
                   return Align(
-                    alignment: AlignmentDirectional.centerStart,
+                    alignment: isMine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
                     child: Card(
+                      color: isMine ? scheme.primaryContainer : null,
                       child: Padding(padding: const EdgeInsets.all(12), child: Text(m.body)),
                     ),
                   );
