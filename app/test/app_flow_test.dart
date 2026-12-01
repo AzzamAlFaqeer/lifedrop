@@ -10,9 +10,23 @@ import 'package:lifedrop/src/core/models.dart';
 import 'package:lifedrop/src/features/search/search_screen.dart';
 import 'package:lifedrop/src/features/cases/cases_screen.dart';
 import 'package:lifedrop/src/features/profile/account_screen.dart';
+import 'package:lifedrop/src/features/profile/blocked_screen.dart';
 
 class FakeApi extends ApiClient {
   FakeApi() : super(dio: Dio(), storage: const FlutterSecureStorage());
+
+  List<BlockedUser> blocked = [const BlockedUser(userId: 'u1', firstName: 'سالم'), const BlockedUser(userId: 'u2', firstName: 'ريم')];
+  final unblocked = <String>[];
+
+  @override
+  Future<List<BlockedUser>> blockedUsers() async => List.of(blocked);
+
+  @override
+  Future<void> unblock(String userId) async {
+    if (failWith != null) throw ApiException(500, failWith!);
+    unblocked.add(userId);
+    blocked = blocked.where((b) => b.userId != userId).toList();
+  }
 
   String? changedTo;
   String? deletedWith;
@@ -170,5 +184,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.deletedWith, 'password123');
     expect(find.text('شاشة البداية'), findsOneWidget);
+  });
+
+  testWidgets('blocked: lists first names, unblock asks first and removes the row', (tester) async {
+    final api = FakeApi();
+    await tester.pumpWidget(wrap(const BlockedScreen(), api: api));
+    await tester.pumpAndSettle();
+    expect(find.text('سالم'), findsOneWidget);
+    expect(find.text('ريم'), findsOneWidget);
+
+    await tester.tap(find.text('فك الحظر').first);
+    await tester.pumpAndSettle();
+    expect(find.text('فك الحظر عن سالم؟'), findsOneWidget);
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(api.unblocked, isEmpty);
+
+    await tester.tap(find.text('فك الحظر').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فك الحظر').last);
+    await tester.pumpAndSettle();
+    expect(api.unblocked, ['u1']);
+    expect(find.text('سالم'), findsNothing);
+    expect(find.text('ريم'), findsOneWidget);
+  });
+
+  testWidgets('blocked: empty state', (tester) async {
+    final api = FakeApi()..blocked = [];
+    await tester.pumpWidget(wrap(const BlockedScreen(), api: api));
+    await tester.pumpAndSettle();
+    expect(find.text('لم تحظر أحدًا'), findsOneWidget);
   });
 }
