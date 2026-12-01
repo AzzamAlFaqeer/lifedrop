@@ -201,3 +201,23 @@ test('cases: daily creation cap returns 429', async () => {
   assert.equal(capped.json.error, 'daily_case_cap');
   server3.close();
 });
+
+test('chat: message rate limit returns 429', async () => {
+  const server4 = await createTestServer({ CHAT_RATE_MAX: '2', CHAT_RATE_WINDOW_SEC: '60' });
+  const seeker = await server4.register({ phone: '+966500000061', name: 'طالب', group: 'O-', city: 'الرياض' });
+  const donor = await server4.register({ phone: '+966500000062', name: 'متبرع', group: 'O-', city: 'الرياض' });
+  const req1 = await server4.api('POST', '/requests', { token: seeker.token, body: { donor_id: donor.id, message: 'مرحبا' } });
+  const accepted = await server4.api('POST', `/requests/${req1.json.id}/accept`, { token: donor.token });
+  const conv = accepted.json.conversation_id;
+  for (let i = 0; i < 2; i++) {
+    const ok = await server4.api('POST', `/chat/conversations/${conv}/messages`, { token: seeker.token, body: { body: `رسالة ${i}` } });
+    assert.equal(ok.status, 201);
+  }
+  const limited = await server4.api('POST', `/chat/conversations/${conv}/messages`, { token: seeker.token, body: { body: 'رسالة ثالثة' } });
+  assert.equal(limited.status, 429);
+  assert.equal(limited.json.error, 'rate_limited');
+  // The other party has a separate allowance.
+  const donorOk = await server4.api('POST', `/chat/conversations/${conv}/messages`, { token: donor.token, body: { body: 'رد' } });
+  assert.equal(donorOk.status, 201);
+  server4.close();
+});
