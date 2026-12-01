@@ -54,5 +54,13 @@ before relying on them.
   sharing is explicit per side per conversation, reports and moderation are
   role-gated on the server.
 - Notification payloads stay generic (no patient names or medical details).
+- Push (FCM HTTP v1): enabled only when credentials exist — either
+  `FIREBASE_SERVICE_ACCOUNT_JSON` / `FCM_SERVICE_ACCOUNT_JSON` (JSON string)
+  or `GOOGLE_APPLICATION_CREDENTIALS` (path to the service-account file,
+  kept outside the repo, e.g. `api/secrets/firebase-sa.json` which is
+  gitignored). Without credentials the notifier runs in memory mode and
+  nothing crashes. Dead device tokens (`UNREGISTERED`) are deleted
+  automatically. Devices register via `POST /devices` and unregister via
+  `DELETE /devices/:token`.
 - Async route handlers are wrapped so unexpected errors return 500 and never
   crash the process.
