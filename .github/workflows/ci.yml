@@ -31,7 +31,7 @@ jobs:
           channel: stable
       - run: flutter pub get
         working-directory: app
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos # إنذارات إهمال فلاتر الانتقالية غير قاتلة؛ الأخطاء ما زالت تُفشل البناء
         working-directory: app
       - run: flutter test
         working-directory: app
