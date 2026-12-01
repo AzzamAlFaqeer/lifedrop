@@ -9,7 +9,7 @@ function firstName(displayName) {
 }
 
 // Sockets: Map<userId, Set<ws>> managed by ws.js, used here to push new messages.
-export function chatRoutes({ db, config, limiter, sockets }) {
+export function chatRoutes({ db, config, limiter, sockets, notifier }) {
   const router = wrapAsync(Router());
   router.use(requireAuth(config));
 
@@ -122,6 +122,16 @@ export function chatRoutes({ db, config, limiter, sockets }) {
       for (const ws of sockets.get(recipient) || []) {
         try { ws.send(JSON.stringify({ type: 'message', message })); } catch { /* dropped socket */ }
       }
+    }
+    // Push to the other party only. Payload stays generic: no sender name,
+    // no message content.
+    if (notifier) {
+      const other = conversation.requester_id === req.userId ? conversation.donor_id : conversation.requester_id;
+      db.query('SELECT fcm_token FROM devices WHERE user_id = $1', [other])
+        .then(({ rows: devices }) => Promise.all(devices.map((device) =>
+          notifier.send({ token: device.fcm_token, title: 'رسالة جديدة', body: 'افتح التطبيق لعرض المحادثة', data: { kind: 'chat_message', conversation_id: conversation.id } })
+        )))
+        .catch(() => {});
     }
     res.status(201).json(message);
   });

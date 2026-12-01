@@ -132,7 +132,7 @@ export function donorRoutes({ db, config }) {
     const parsed = z.object({ fcm_token: z.string().min(10).max(512), platform: z.enum(['android', 'ios']).optional() }).safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'invalid_input' });
     await db.query(
-      'INSERT INTO devices (id, user_id, fcm_token, platform) VALUES ($1, $2, $3, $4) ON CONFLICT (fcm_token) DO UPDATE SET user_id = $2',
+      'INSERT INTO devices (id, user_id, fcm_token, platform, updated_at) VALUES ($1, $2, $3, $4, now()) ON CONFLICT (fcm_token) DO UPDATE SET user_id = $2, updated_at = now()',
       [newId(), req.userId, parsed.data.fcm_token, parsed.data.platform || 'android']
     );
     res.status(201).json({ ok: true });
