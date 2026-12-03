@@ -18,7 +18,7 @@ const screencap = String.fromEnvironment('SCREENCAP');
 const shotWaitMs = int.fromEnvironment('SHOT_WAIT_MS', defaultValue: 2500);
 
 void main() {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> settle(WidgetTester t, [int seconds = 1]) async {
     await t.pump(const Duration(milliseconds: 100));
@@ -42,35 +42,6 @@ void main() {
     print('DIAG $why: TextField='
         '${find.byType(TextField, skipOffstage: false).evaluate().length} '
         'texts=$texts');
-  }
-
-  Future<void> shot(WidgetTester t, String name, {String? waitForText}) async {
-    // Some shots must show specific content (e.g. the seeded cases) before
-    // the capture; wait for it so the marker cannot race the data build.
-    if (waitForText != null) {
-      var found = false;
-      for (var i = 0; i < 40 && !found; i++) {
-        await t.pump(const Duration(milliseconds: 250));
-        found = find.textContaining(waitForText).evaluate().isNotEmpty;
-      }
-      if (!found) dump('shot $name: expected text "$waitForText" missing');
-    }
-    await settle(t);
-    if (screencap == 'adb') {
-      // The drive script captures the moment the marker appears. On
-      // swiftshader (software GPU) the final frame can still be rasterizing
-      // then, which produced a torn tablet capture (a card clipped
-      // mid-frame). Force a last frame, let it finish, and give the slow
-      // compositor a beat before marking.
-      await t.pump(const Duration(milliseconds: 300));
-      await Future<void>.delayed(const Duration(milliseconds: 800));
-      // ignore: avoid_print
-      print('SHOTMARK:$profile-$name');
-      await t.pump(const Duration(milliseconds: 100));
-      await Future<void>.delayed(const Duration(milliseconds: shotWaitMs));
-    } else {
-      await binding.takeScreenshot('$profile-$name');
-    }
   }
 
   /// Type into the field whose decoration label is [label], then READ BACK
