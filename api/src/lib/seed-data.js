@@ -17,9 +17,11 @@ export async function seedDemo(db) {
   ];
   let index = 0;
   let firstDonorId = null;
+  const donorIds = [];
   for (const [name, group, city] of donors) {
     index += 1;
     const id = newId();
+    donorIds.push(id);
     if (index === 1) firstDonorId = id;
     await db.query(
       'INSERT INTO users (id, phone, password_hash, display_name, blood_group, city, city_norm) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (phone) DO NOTHING',
@@ -44,6 +46,23 @@ export async function seedDemo(db) {
     [firstDonorId, '2025-11-20']
   );
   await awardDonationBadges(db, firstDonorId);
+
+  // Synthetic open cases so the urgent-cases feed is not empty in demos.
+  // expires_at mirrors the default CASE_TTL_HOURS (48h); the feed re-seeds
+  // on every dev-memory start, so a literal interval is fine here.
+  const demoCases = [
+    // donor 2 needs A+ in Riyadh: the demo login (donor 1, O-) is compatible.
+    [donorIds[1], 'A+', 'الرياض', 'critical', 'حالة تجريبية: مريض يحتاج نقل دم عاجل في الرياض.'],
+    [donorIds[4], 'O+', 'الرياض', 'urgent', 'حالة تجريبية: طلب وحدات دم لعملية مجدولة.'],
+    [donorIds[2], 'B+', 'جدة', 'normal', null],
+  ];
+  for (const [creatorId, group, city, urgency, note] of demoCases) {
+    await db.query(
+      `INSERT INTO cases (id, creator_id, blood_group, city, city_norm, urgency, note, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, now() + interval '48 hours')`,
+      [newId(), creatorId, group, city, normalizeCity(city), urgency, note]
+    );
+  }
 
   // Synthetic moderator account for the reports inbox.
   const moderatorId = newId();
