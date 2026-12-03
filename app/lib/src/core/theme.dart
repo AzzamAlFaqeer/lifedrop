@@ -14,6 +14,7 @@ ThemeData buildDarkTheme() {
 
 ThemeData _base(ColorScheme scheme) {
   return ThemeData(
+    fontFamily: 'IBMPlexSansArabic',
     useMaterial3: true,
     colorScheme: scheme,
     appBarTheme: AppBarTheme(
