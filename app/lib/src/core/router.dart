@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,6 +21,17 @@ import 'api_client.dart';
 
 final sessionProvider = FutureProvider<bool>((ref) => ref.watch(apiClientProvider).hasSession);
 
+/// Shown only while the session check runs; the redirect moves on as soon as
+/// the session state is known.
+class BootScreen extends StatelessWidget {
+  const BootScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+  }
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
   final session = ref.watch(sessionProvider);
   return GoRouter(
@@ -27,9 +39,14 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final loggedIn = session.value ?? false;
       final onAuth = state.matchedLocation == '/login' || state.matchedLocation == '/register';
-      if (session.isLoading) return null;
+      // While the stored session is being restored, hold every route on the
+      // boot screen. Otherwise the '/' -> '/cases' redirect mounts the shell
+      // before the token is known and fires unauthenticated API calls (401).
+      if (session.isLoading) return state.matchedLocation == '/' ? null : '/';
       if (!loggedIn && !onAuth) return '/onboarding';
-      if (loggedIn && (onAuth || state.matchedLocation == '/onboarding')) return '/cases';
+      if (loggedIn && (onAuth || state.matchedLocation == '/onboarding' || state.matchedLocation == '/')) {
+        return '/cases';
+      }
       return null;
     },
     routes: [
@@ -39,7 +56,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (_, __, child) => HomeShell(child: child),
         routes: [
-          GoRoute(path: '/', redirect: (_, __) => '/cases'),
+          GoRoute(path: '/', builder: (_, __) => const BootScreen()),
           GoRoute(path: '/cases', builder: (_, __) => const CasesScreen()),
           GoRoute(path: '/cases/new', builder: (_, __) => const CreateCaseScreen()),
           GoRoute(path: '/search', builder: (_, __) => const SearchScreen()),
