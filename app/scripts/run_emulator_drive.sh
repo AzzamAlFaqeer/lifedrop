@@ -24,6 +24,10 @@ while kill -0 "$drive_pid" 2>/dev/null; do
   grep -ao 'SHOTMARK:[A-Za-z0-9._-]*' logs/drive.log | awk '!seen[$0]++' | while read -r mark; do
     name="${mark#SHOTMARK:}"
     if [ ! -s "shots/$name.png" ]; then
+      # The test already lets the last frame present before marking; one
+      # more beat here keeps the framebuffer idle for the grab (swiftshader
+      # tore a tablet capture mid-present).
+      sleep 1
       adb exec-out screencap -p > "shots/$name.png" || true
       echo "captured $name ($(stat -c%s "shots/$name.png") bytes)"
     fi
@@ -35,7 +39,10 @@ code=$?
 # Last pass in case the final marker arrived just before the process ended.
 grep -ao 'SHOTMARK:[A-Za-z0-9._-]*' logs/drive.log | awk '!seen[$0]++' | while read -r mark; do
   name="${mark#SHOTMARK:}"
-  [ -s "shots/$name.png" ] || adb exec-out screencap -p > "shots/$name.png" || true
+  if [ ! -s "shots/$name.png" ]; then
+    sleep 1
+    adb exec-out screencap -p > "shots/$name.png" || true
+  fi
 done
 tail -n 40 logs/drive.log
 echo '=== Flutter exception blocks (if any) ==='
