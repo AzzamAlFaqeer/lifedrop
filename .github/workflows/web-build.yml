@@ -1,0 +1,26 @@
+name: Web build
+
+# Manual only. Builds the release web app and uploads it as a tgz.
+on:
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+        working-directory: app
+      - run: flutter build web --release --base-href / --dart-define=API_BASE=https://lifedrop-api-demo.alazzamdev.workers.dev --dart-define=API_URL=https://lifedrop-api-demo.alazzamdev.workers.dev
+        working-directory: app
+      - run: tar czf ../lifedrop-web.tgz -C build/web .
+        working-directory: app
+      - run: ls -l lifedrop-web.tgz && sha256sum lifedrop-web.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lifedrop-web-tgz
+          path: lifedrop-web.tgz
