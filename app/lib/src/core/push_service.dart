@@ -17,6 +17,8 @@ class PushService {
   static bool _registered = false;
 
   static Future<void> setup(ApiClient api) async {
+    // Web build: no push, the app polls (no browser permission prompt).
+    if (kIsWeb) return;
     try {
       if (!_initialized) {
         await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
