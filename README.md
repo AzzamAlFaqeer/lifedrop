@@ -65,6 +65,14 @@ flutter run                     # أو flutter run -d chrome
 - يسمح التطبيق بـ HTTP العادي ليتصل بخادم محلي؛ استخدم HTTPS قبل أي استخدام حقيقي. (تم تصحيح غياب صلاحية الإنترنت في نسخة الإصدار؛ لم تُجرَّب النسخة المصححة على جهاز بعد.)
 - نفس البناء يعمل محلياً بـ `cd app && flutter build apk --release --split-per-abi`.
 
+## العرض / Demo
+
+[فيديو توضيحي صامت / Silent demo video (mp4)](docs/lifedrop-demo.mp4) (1.2 MB). تسجيل شاشة للتطبيق ببيانات تجريبية اصطناعية، وليس على جهاز حقيقي. / Screen recording of the app with synthetic demo data, not recorded on a physical phone.
+
+لا يغطيه الفيديو: التشغيل على جهاز Android حقيقي، وما لم يُختبر بعد مذكور في [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+
+_Not covered by the video: running on a real Android device. What is not yet tested is listed in docs/PROJECT_STATUS.md._
+
 ## لقطات
 
 | التسجيل | البحث | المحادثة |
