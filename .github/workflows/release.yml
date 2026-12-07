@@ -1,0 +1,25 @@
+name: Release APK
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: flutter pub get
+        working-directory: app
+      - run: flutter build apk --release --target-platform android-arm64 --dart-define=API_BASE=https://lifedrop-api-demo.alazzamdev.workers.dev
+        working-directory: app
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/app/outputs/flutter-apk/app-release.apk lifedrop-v0.1.0-arm64.apk
+          sha256sum lifedrop-v0.1.0-arm64.apk | tee sha256.txt
+          printf '%s\n' 'Demo build of Lifedrop for Android (arm64).' '' '- Connects to the public demo API (synthetic data only).' '- Signed with the debug key. Android will ask you to allow installing from outside the Play Store.' > notes.md
+          gh release create v0.1.0 lifedrop-v0.1.0-arm64.apk sha256.txt --target "$GITHUB_SHA" --title "Lifedrop v0.1.0 (demo build)" --notes-file notes.md
